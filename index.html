@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CrisisNet is a crowd-powered emergency and route safety platform for real-time incident reporting.">
+  <title>CrisisNet &ndash; Crowd Incident Reporting System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+      <path d="M12 2 5 5v6c0 5 3.1 9.4 7 11 3.9-1.6 7-6 7-11V5l-7-3Z"></path>
+      <path d="m9 12 2 2 4-5"></path>
+    </symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="m3 11 9-8 9 8"></path>
+      <path d="M5 10v10h14V10"></path>
+      <path d="M10 20v-6h4v6"></path>
+    </symbol>
+    <symbol id="icon-report" viewBox="0 0 24 24">
+      <path d="M12 3 2.8 19a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L12 3Z"></path>
+      <path d="M12 9v4"></path>
+      <path d="M12 17h.01"></path>
+    </symbol>
+    <symbol id="icon-route" viewBox="0 0 24 24">
+      <circle cx="6" cy="19" r="3"></circle>
+      <circle cx="18" cy="5" r="3"></circle>
+      <path d="M8.5 17.2C11 14 13 10 15.5 6.8"></path>
+    </symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+      <path d="M10 21h4"></path>
+    </symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24">
+      <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1A19.5 19.5 0 0 1 5.2 13 19.8 19.8 0 0 1 2.1 4.3 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"></path>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M12 16v-4"></path>
+      <path d="M12 8h.01"></path>
+    </symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24">
+      <path d="m22 2-7 20-4-9-9-4 20-7Z"></path>
+      <path d="M22 2 11 13"></path>
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24">
+      <path d="M4 6h16"></path>
+      <path d="M4 12h16"></path>
+      <path d="M4 18h16"></path>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2"></path>
+      <path d="M12 20v2"></path>
+      <path d="m4.9 4.9 1.4 1.4"></path>
+      <path d="m17.7 17.7 1.4 1.4"></path>
+      <path d="M2 12h2"></path>
+      <path d="M20 12h2"></path>
+      <path d="m6.3 17.7-1.4 1.4"></path>
+      <path d="m19.1 4.9-1.4 1.4"></path>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z"></path>
+    </symbol>
+    <symbol id="icon-map" viewBox="0 0 24 24">
+      <path d="m9 18-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Z"></path>
+      <path d="M9 3v15"></path>
+      <path d="M15 6v15"></path>
+    </symbol>
+    <symbol id="icon-filter" viewBox="0 0 24 24">
+      <path d="M4 5h16"></path>
+      <path d="M7 12h10"></path>
+      <path d="M10 19h4"></path>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24">
+      <path d="M18 6 6 18"></path>
+      <path d="m6 6 12 12"></path>
+    </symbol>
+  </svg>
+
+  <div class="loading-screen" id="loadingScreen" aria-label="Loading CrisisNet">
+    <div class="loader-ring"></div>
+    <div class="loader-core">
+      <svg class="icon"><use href="#icon-shield"></use></svg>
+    </div>
+    <p>Booting CrisisNet safety grid</p>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="success-modal" id="successModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="success-box">
+      <button class="icon-button modal-close" type="button" data-close-modal aria-label="Close success message">
+        <svg class="icon"><use href="#icon-x"></use></svg>
+      </button>
+      <div class="success-mark">
+        <svg class="icon"><use href="#icon-shield"></use></svg>
+      </div>
+      <h3>Incident Report Submitted</h3>
+      <p>Your crowd signal has been added to the city safety grid.</p>
+      <button class="btn btn-primary" type="button" data-close-modal>Continue Monitoring</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="alert-ticker" aria-label="Live emergency alert ticker">
+      <div class="ticker-track">
+        <span>Heavy traffic reported near Metro Highway.</span>
+        <span>Flood warning in Central Area.</span>
+        <span>Medical response requested near North Market.</span>
+        <span>Route update: Riverside Bridge under observation.</span>
+        <span>Heavy traffic reported near Metro Highway.</span>
+        <span>Flood warning in Central Area.</span>
+      </div>
+    </div>
+
+    <nav class="navbar" aria-label="Primary navigation">
+      <a href="#home" class="brand" aria-label="CrisisNet home">
+        <span class="brand-mark">
+          <svg class="icon"><use href="#icon-shield"></use></svg>
+        </span>
+        <span>CrisisNet</span>
+      </a>
+      <button class="nav-toggle icon-button" id="navToggle" type="button" aria-label="Open navigation" aria-expanded="false">
+        <svg class="icon"><use href="#icon-menu"></use></svg>
+      </button>
+      <div class="nav-links" id="navLinks">
+        <a href="#home"><svg class="icon"><use href="#icon-home"></use></svg>Home</a>
+        <a href="#report"><svg class="icon"><use href="#icon-report"></use></svg>Report Crisis</a>
+        <a href="#route"><svg class="icon"><use href="#icon-route"></use></svg>Route Checker</a>
+        <a href="#alerts"><svg class="icon"><use href="#icon-bell"></use></svg>Live Alerts</a>
+        <a href="#contacts"><svg class="icon"><use href="#icon-phone"></use></svg>Emergency Contacts</a>
+        <a href="#about"><svg class="icon"><use href="#icon-info"></use></svg>About</a>
+      </div>
+      <button class="theme-toggle icon-button" id="themeToggle" type="button" aria-label="Switch color theme">
+        <svg class="icon theme-icon-dark"><use href="#icon-moon"></use></svg>
+        <svg class="icon theme-icon-light"><use href="#icon-sun"></use></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section" id="home">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-content reveal">
+        <p class="eyebrow">Crowd-powered safety intelligence</p>
+        <h1>CrisisNet &ndash; Crowd Incident Reporting System</h1>
+        <p class="hero-subtitle">Helping people travel safer through real-time crowd reporting.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#report">
+            <svg class="icon"><use href="#icon-report"></use></svg>
+            Report a Crisis
+          </a>
+          <a class="btn btn-secondary" href="#route">
+            <svg class="icon"><use href="#icon-route"></use></svg>
+            Check My Route
+          </a>
+        </div>
+      </div>
+      <div class="hero-signal-board reveal">
+        <div class="signal-row">
+          <span>Network Load</span>
+          <strong id="heroNetworkLoad">84%</strong>
+        </div>
+        <div class="signal-meter"><span style="width: 84%"></span></div>
+        <div class="signal-grid">
+          <div>
+            <strong data-dashboard-total>0</strong>
+            <span>Reports</span>
+          </div>
+          <div>
+            <strong data-dashboard-emergencies>0</strong>
+            <span>Emergencies</span>
+          </div>
+          <div>
+            <strong data-dashboard-safezones>0</strong>
+            <span>Safe Zones</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-scroll-hint" aria-hidden="true"></div>
+    </section>
+
+    <section class="section mission-section" aria-label="Platform highlights">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Smart city operations</p>
+        <h2>One shared signal can make a safer route.</h2>
+        <p>CrisisNet blends local incident reports, route checks, live dashboards, and emergency contacts into one fast safety interface.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#icon-send"></use></svg></span>
+          <h3>Instant Crowd Reports</h3>
+          <p>Capture incident type, severity, location, photo evidence, and emergency need in seconds.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#icon-route"></use></svg></span>
+          <h3>Route Risk Analysis</h3>
+          <p>Compare your start and destination against known reports and get alternate route guidance.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#icon-bell"></use></svg></span>
+          <h3>Live Alert Dashboard</h3>
+          <p>Track incidents, emergency pressure, severity distribution, and high-risk zones in real time.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section map-section" id="map">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Urban awareness layer</p>
+        <h2>Live map placeholder for citywide safety signals.</h2>
+        <p>The visual map area is ready for a future map API while staying fully usable offline today.</p>
+      </div>
+      <div class="map-shell reveal">
+        <img src="assets/images/smart-city-grid.png" alt="Futuristic smart-city route safety map">
+        <div class="map-overlay">
+          <div class="map-pill danger">High risk</div>
+          <div class="map-pill warning">Traffic load</div>
+          <div class="map-pill safe">Safe corridor</div>
+        </div>
+        <div class="map-panel">
+          <span>Route Confidence</span>
+          <strong>92%</strong>
+          <div class="signal-meter"><span style="width: 92%"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section report-section" id="report">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Report crisis</p>
+        <h2>Submit an incident to protect nearby travelers.</h2>
+        <p>Reports are stored in your browser using localStorage and immediately update the live dashboard.</p>
+      </div>
+
+      <div class="report-layout">
+        <form class="report-form glass-tool reveal" id="incidentForm" novalidate>
+          <div class="form-grid">
+            <label>
+              <span>Name</span>
+              <input type="text" id="reporterName" name="name" placeholder="Your name" autocomplete="name" required>
+              <small class="field-error"></small>
+            </label>
+            <label>
+              <span>Incident Type</span>
+              <select id="incidentType" name="type" required>
+                <option value="">Select incident</option>
+                <option>Accident</option>
+                <option>Road Blockage</option>
+                <option>Fire</option>
+                <option>Flood</option>
+                <option>Traffic Jam</option>
+                <option>Medical Emergency</option>
+                <option>Other</option>
+              </select>
+              <small class="field-error"></small>
+            </label>
+            <label>
+              <span>Location</span>
+              <input type="text" id="incidentLocation" name="location" placeholder="Area, road, or landmark" required>
+              <small class="field-error"></small>
+            </label>
+            <label>
+              <span>Severity Level</span>
+              <select id="severityLevel" name="severity" required>
+                <option value="">Select severity</option>
+                <option value="safe">Safe</option>
+                <option value="medium">Medium</option>
+                <option value="dangerous">Dangerous</option>
+              </select>
+              <small class="field-error"></small>
+            </label>
+            <label class="wide">
+              <span>Description</span>
+              <textarea id="incidentDescription" name="description" rows="4" placeholder="Describe what happened and what travelers should avoid" required></textarea>
+              <small class="field-error"></small>
+            </label>
+            <label>
+              <span>Upload Image</span>
+              <input type="file" id="incidentImage" name="image" accept="image/*">
+              <small class="field-hint">Optional photo evidence</small>
+            </label>
+            <label>
+              <span>Date &amp; Time</span>
+              <input type="datetime-local" id="incidentTime" name="time" required>
+              <small class="field-error"></small>
+            </label>
+            <fieldset class="radio-group">
+              <legend>Emergency Required?</legend>
+              <label>
+                <input type="radio" name="emergency" value="Yes" required>
+                <span>Yes</span>
+              </label>
+              <label>
+                <input type="radio" name="emergency" value="No">
+                <span>No</span>
+              </label>
+              <small class="field-error"></small>
+            </fieldset>
+          </div>
+          <button class="btn btn-primary form-submit" type="submit">
+            <svg class="icon"><use href="#icon-send"></use></svg>
+            Submit Incident
+          </button>
+        </form>
+
+        <div class="reports-column reveal">
+          <div class="section-mini-heading">
+            <p class="eyebrow">Incident database</p>
+            <h3>Reported incidents</h3>
+          </div>
+          <div class="reports-list" id="reportsList" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section route-section" id="route">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Route safety checker</p>
+        <h2>Analyze your journey before you move.</h2>
+        <p>Enter a starting point and destination to simulate route risk from the incident database.</p>
+      </div>
+
+      <div class="route-layout">
+        <form class="route-form glass-tool reveal" id="routeForm">
+          <label>
+            <span>Starting Location</span>
+            <input type="text" id="startLocation" placeholder="Example: Central Avenue" required>
+          </label>
+          <label>
+            <span>Destination</span>
+            <input type="text" id="destinationLocation" placeholder="Example: Riverside Bridge" required>
+          </label>
+          <button class="btn btn-primary" type="submit">
+            <svg class="icon"><use href="#icon-route"></use></svg>
+            Analyze Route
+          </button>
+        </form>
+
+        <div class="route-results reveal" id="routeResults">
+          <div class="empty-state">
+            <svg class="icon"><use href="#icon-map"></use></svg>
+            <h3>Route intelligence standing by</h3>
+            <p>Your route analysis will appear here with safety status, incidents, tips, and alternate suggestions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dashboard-section" id="alerts">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Live alert dashboard</p>
+        <h2>Monitor risk patterns as the city changes.</h2>
+        <p>Search and filter incidents, review live counters, and scan the recent report feed.</p>
+      </div>
+
+      <div class="dashboard-stats">
+        <article class="stat-card reveal">
+          <span>Total Incidents</span>
+          <strong data-counter="total">0</strong>
+        </article>
+        <article class="stat-card danger reveal">
+          <span>Active Emergencies</span>
+          <strong data-counter="emergencies">0</strong>
+        </article>
+        <article class="stat-card safe reveal">
+          <span>Safe Zones</span>
+          <strong data-counter="safezones">0</strong>
+        </article>
+        <article class="stat-card warning reveal">
+          <span>High-Risk Areas</span>
+          <strong data-counter="riskareas">0</strong>
+        </article>
+      </div>
+
+      <div class="dashboard-controls reveal">
+        <label class="search-control">
+          <svg class="icon"><use href="#icon-search"></use></svg>
+          <input type="search" id="dashboardSearch" placeholder="Search location, type, or report">
+        </label>
+        <label class="filter-control">
+          <svg class="icon"><use href="#icon-filter"></use></svg>
+          <select id="typeFilter">
+            <option value="all">All incident types</option>
+            <option>Accident</option>
+            <option>Road Blockage</option>
+            <option>Fire</option>
+            <option>Flood</option>
+            <option>Traffic Jam</option>
+            <option>Medical Emergency</option>
+            <option>Other</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card reveal">
+          <h3>Severity Distribution</h3>
+          <canvas id="severityChart" height="260" aria-label="Severity distribution chart"></canvas>
+        </div>
+        <div class="chart-card reveal">
+          <h3>Incident Types</h3>
+          <canvas id="typeChart" height="260" aria-label="Incident types chart"></canvas>
+        </div>
+      </div>
+
+      <div class="dashboard-feed-layout">
+        <div class="alerts-list reveal">
+          <div class="section-mini-heading">
+            <p class="eyebrow">Filtered alerts</p>
+            <h3>Live incident cards</h3>
+          </div>
+          <div id="dashboardList"></div>
+        </div>
+        <aside class="recent-feed reveal" aria-label="Recent reports feed">
+          <div class="section-mini-heading">
+            <p class="eyebrow">Recent reports feed</p>
+            <h3>City pulse</h3>
+          </div>
+          <div id="recentFeed"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section contacts-section" id="contacts">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Emergency contacts</p>
+        <h2>Fast access to critical response lines.</h2>
+        <p>Tap a call action on mobile or use the listed numbers for immediate emergency support.</p>
+      </div>
+
+      <div class="contact-grid">
+        <article class="contact-card reveal">
+          <span class="contact-icon"><svg class="icon"><use href="#icon-phone"></use></svg></span>
+          <h3>Ambulance</h3>
+          <p>108</p>
+          <a class="btn btn-secondary" href="tel:108">Call 108</a>
+        </article>
+        <article class="contact-card reveal">
+          <span class="contact-icon"><svg class="icon"><use href="#icon-shield"></use></svg></span>
+          <h3>Police</h3>
+          <p>100</p>
+          <a class="btn btn-secondary" href="tel:100">Call 100</a>
+        </article>
+        <article class="contact-card reveal">
+          <span class="contact-icon"><svg class="icon"><use href="#icon-report"></use></svg></span>
+          <h3>Fire Brigade</h3>
+          <p>101</p>
+          <a class="btn btn-secondary" href="tel:101">Call 101</a>
+        </article>
+        <article class="contact-card reveal">
+          <span class="contact-icon"><svg class="icon"><use href="#icon-bell"></use></svg></span>
+          <h3>Disaster Management</h3>
+          <p>1078</p>
+          <a class="btn btn-secondary" href="tel:1078">Call 1078</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about">
+      <div class="about-layout">
+        <div class="section-heading align-left reveal">
+          <p class="eyebrow">About CrisisNet</p>
+          <h2>A future-ready public safety interface built for fast decisions.</h2>
+          <p>CrisisNet shows how crowd intelligence can support safer travel, faster reporting, and clearer emergency coordination. This demo works offline, keeps data in the browser, and uses modular JavaScript classes for each major feature.</p>
+        </div>
+        <div class="about-points reveal">
+          <div>
+            <strong>OOP JavaScript</strong>
+            <span>IncidentReport, RouteChecker, NotificationSystem, Dashboard, and AppController classes.</span>
+          </div>
+          <div>
+            <strong>Offline First</strong>
+            <span>Local assets, localStorage persistence, and sample data seeding on first launch.</span>
+          </div>
+          <div>
+            <strong>Responsive UI</strong>
+            <span>Glass panels, adaptive grids, mobile navigation, animated counters, and scroll reveals.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <a href="#home" class="brand">
+        <span class="brand-mark">
+          <svg class="icon"><use href="#icon-shield"></use></svg>
+        </span>
+        <span>CrisisNet</span>
+      </a>
+      <p>Real-time crowd reporting for safer travel decisions.</p>
+    </div>
+    <div class="footer-links" aria-label="Social links">
+      <a href="mailto:contact@crisisnet.local">contact@crisisnet.local</a>
+      <a href="#alerts">Live Alerts</a>
+      <a href="#contacts">Emergency Contacts</a>
+    </div>
+  </footer>
+
+  <script src="assets/vendor/chart.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
